@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>小熊梦幻小镇</title>
+<style>
+:root{--ink:#693926;--pine:#166758;--vanilla:#fff6e2}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(#dfad6f,#734029);height:100dvh;display:grid;place-items:center;overflow:hidden;color:var(--ink);font:17px system-ui}
+body>canvas{display:block;width:min(100vw,150dvh);height:auto;max-height:100dvh;cursor:grab}canvas:active{cursor:grabbing}
+dialog{background:var(--vanilla);border:5px solid white;box-shadow:0 14px 45px #44190060;border-radius:28px;padding:24px;width:min(450px,95vw);max-height:95dvh;color:inherit;touch-action:pan-y}dialog *{touch-action:pan-y}dialog::backdrop{background:#3c1b0c88}
+button,select{border:none;border-radius:16px;background:var(--pine);padding:11px 15px;color:white;font:inherit;margin:4px;cursor:pointer}select{background:#e8d5b7;color:var(--ink)}small{display:block;line-height:1.6;margin:14px 0}h2{margin:0}p{margin:12px 0}
+
+summary{cursor:pointer;padding:12px;background:#ffe7bd;border-radius:14px}
+dialog input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#castPanel{margin:10px 0}
+#castGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+#castGrid button{background:#fffdf4;color:#704231;border:2px solid #f4d1ad;padding:7px 2px;margin:0;font-weight:600}
+#castGrid button:active{background:#ffdf92}
+#castGrid canvas{display:block;margin:auto;width:68px;height:68px}
+#castStatus{text-align:center;color:#126458;font-weight:bold;min-height:24px}
+#castPanel select{padding:8px 10px}
+</style><body><canvas width="1536" height="1024" aria-label="Play in the bakery"></canvas>
+<dialog id="family" lang="zh"><h2>家长设置</h2>
+<small>离线游戏，无广告。长按左上角的小齿轮可再次打开。</small>
+<p id="info"></p>
+<p id="scoreChoice" hidden><label>场景音乐 <select id="scoreVolume"><option value="0">关，只听英语和互动声</option><option value="0.3">很轻</option><option value="0.55">轻柔</option><option value="0.85">清晰</option></select></label><br><small>说英语时音乐自动变轻，弹琴时暂停。</small></p>
+<details id="castPanel" hidden><summary>玩偶试听和英语语速</summary>
+<label>语速 <select id="speechRate"><option value="1">自然</option><option value="0.86">稍慢</option></select></label>
+<label>台词 <select id="castLine"><option value="own">各说一句</option><option value="13">尝柠檬</option><option value="33">尝草莓</option></select></label>
+<div id="castGrid"></div><div id="castStatus" aria-live="polite">点头像试听。</div>
+<small>小熊、小兔、女娃娃可以说同一句。语速对游戏里的所有英语生效，保存后继续玩。</small>
+<audio id="castPreview"></audio></details>
+<p><label><input type="checkbox" id="quiet"> 减少小动物主动邀请，保留动作英语</label></p>
+<p>休息提醒 <select id="minutes"><option value="0">不计时</option><option value="10">10 分钟</option><option value="15">15 分钟</option><option value="20">20 分钟</option><option value="30">30 分钟</option></select></p>
+<label><input type="checkbox" id="freeze"> 到时保存并暂停，长按齿轮恢复</label>
+<p><button id="backup">导出作品与进度</button><button id="restore">导入备份</button><input id="input" type="file" accept=".json" hidden></p>
+<details><summary>小镇怎么玩</summary>
+<small>主街中间是家，左右两边是蛋糕店和超市。点右侧箭头逛另一条街，点小火车选目的地。左上角的箭头可以回到上一处。</small>
+<small>点牛奶杯去吃早餐。点对话气泡，用图画和朋友说英语。点草莓小杯玩躲猫猫，点水果让伙伴藏，拖水果让伙伴猜。</small>
+<small>进家后点右边的木琴演奏。点冰箱拿食物，把喜欢的零食和玩具拖给伙伴。回到街上，试试把伙伴拖到门口。</small></details>
+<p id="msg"></p><button id="resume">保存设置，继续玩</button></dialog>
+<script>'use strict';
+/*DATA*/
+const shop=new Image(),items=new Image();shop.src="@shop";items.src="@items";
+/*PLAY*/
+</script></body></html>

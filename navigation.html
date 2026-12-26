@@ -1,0 +1,215 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小熊梦幻小镇 · 287 版界面跳转地图</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1280px;padding:26px;background:#f7f5ed;color:#213f40;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}header,article,aside{border-radius:22px;padding:24px;background:white}header{background:#133f42;color:#effbf7}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(22px,4vw,34px)}small{font-size:14px;color:#496768}header small{color:#a2e7cf}button,input{font:inherit;padding:9px 13px;border:1px solid #d7e6df;border-radius:12px;background:white;color:inherit;cursor:pointer;margin:3px}input{width:100%;margin:0}button:hover,button:focus-visible{outline:2px solid #24a883}button.on{background:#156759;color:white}header button{background:#245559;border-color:#588582}main{display:grid;grid-template-columns:310px 1fr;gap:18px;margin:18px 0}aside{max-height:80vh;overflow:auto;position:sticky;top:10px}h3{font-size:16px;margin:16px 0 6px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.cols button{display:block;width:100%;margin:7px 0;text-align:left;background:#f4faf7}.cols button.warn{background:#fff3df;border-color:#f6ce9a}.cols small{display:block}.lead{padding:16px;background:#e7f6ef;border-radius:14px}#hint{color:#8b451a;margin-top:12px}#trail{margin:12px 0;font-size:14px;color:#516868}#trail button{padding:4px 8px}#nav button{font-size:14px;margin:2px;padding:7px 10px}ol{padding-left:22px}li{margin:8px 0}@media(max-width:820px){main{display:flex;flex-direction:column}aside{max-height:220px;position:static}body{padding:10px}article,aside,header{padding:15px}}@media(max-width:520px){.cols{grid-template-columns:1fr}}
+</style>
+<header><small>小熊梦幻小镇　 /　电脑 287 版　 /　离线查阅</small><h1>从哪里来，点了又去哪？</h1>
+<p>主街有蛋糕店、家和超市。向左滑到第二条街，可以去农场、美甲、换装、小猫店和冰淇淋摊。两条街都能上车。</p>
+<div id="quick"></div></header>
+<main><aside><input id="find" type="search" placeholder="查找地点或操作，如寄信" aria-label="查找地点或操作"><div id="nav"></div></aside>
+<article><small id="group"></small><h2 id="title"></h2><div class="lead" id="guide"></div><div id="hint"></div>
+<div id="trail"></div><small>点卡片查看相邻界面。橙色表示主动跨场景的捷径。✓ 表示用模拟触屏走过这一步，其他路线按源码整理。</small>
+<div class="cols"><section><h3>从哪里进来 ↓</h3><div id="ins"></div></section><section><h3>点哪里能出去 →</h3><div id="outs"></div></section></div>
+</article></main>
+<article><h2>小朋友可以这样走</h2><ol>
+<li><b>绿色箭头回到来处。</b> 从第二条街上车去花园，点右上房子去家里冰箱。按一次箭头回花园，再按一次回车站。双屋回上车那条街。</li>
+<li><b>叉先关当前这一层。</b> 果汁菜单 → 果汁吧 → 货架，再点叉会回到当初进入超市的地方。要把食材带去蛋糕店，可直接点货架上的蛋糕图案。</li>
+<li><b>送礼保留回程。</b> 送曲后先关闭合奏，再点箭头回木琴。寄信到家后先关信，再点箭头回海边。橙色的跨店入口仍然可以用。</li></ol>
+<small>回程仅保留在本次游玩中。图中合并同屏操作和同类标签页，展示主要界面、弹窗及跨场景捷径。新存档从主街开始，旧存档也可能恢复烤箱或蛋糕店。长按左上齿轮打开家长设置，关闭回原画面，未在每一页重复连线。</small></article>
+<script>
+const groups={
+'串门与礼物':'随身背包 朋友家门 朋友客厅 纪念架',
+'街道与列车':'主街 第二条街 小镇车站 水果货车 星光琴 星光曲谱',
+'超市':'超市货架 自助结账 店员收银 果汁吧 果汁菜单',
+'家里':'朋友早餐桌 水果躲猫猫 早餐聊天 家长设置 温馨小屋 家里冰箱 画板 小画展 画纸蝴蝶 彩色木琴 收藏曲目 家中来信',
+'蛋糕店与聚会':'蛋糕店大厅 披萨厨房 披萨食谱 制作台 食材冰箱 购物篮 备料 烤箱 切水果 水果拼盘 蛋糕相册 新建确认 收款 打包营业 上桌 试吃 奶油涂脸 生日会 分享蛋糕',
+'造型和小猫':'美甲 换装 好友理发屋 发型相册 朋友合照 造型相册 小猫店 小猫相册 小猫追逐 小猫睡觉 小猫开饭',
+'农场':'农田 农场篮子 小牛棚 孵小鸡 磨面粉 冰棒屋 送货 花园 花束 蜂蜜吐司 池塘 水族箱 小鸭划船',
+'海边':'冰淇淋摊 冰品配方 海边野餐 沙滩城堡 明信片 明信片相册 选收件人 海边回画 海边乐队'}
+const names=Object.values(groups).join(' ').split(' '),edges=[],el=id=>document.getElementById(id)
+function link(a,b,t){for(const x of a.split(' '))for(const y of b.split(' ')){if(!names.includes(x)||!names.includes(y))throw Error(x+y);if(x!==y)edges.push([x,y,t])}}
+function pair(a,b,t,u){link(a,b,t);link(b,a,u)}
+const streets='主街 第二条街',style='美甲 换装',farm='小牛棚 孵小鸡 磨面粉 冰棒屋 送货 花园 花束 蜂蜜吐司',pond='池塘 水族箱 小鸭划船'
+pair('主街','第二条街','✓ 右箭头或向左滑','左箭头或向右滑')
+pair('主街','蛋糕店大厅','左边的店','✓ 左上双屋')
+pair('主街','温馨小屋','正中房子','左上双屋')
+pair('主街','超市货架','✓ 右边店铺或购物车','✓ 上方双屋')
+link('第二条街','分享蛋糕','✓ 右下蛋糕图案')
+link('主街','分享蛋糕','右下蛋糕图案')
+link('分享蛋糕',streets,'从街道发起时点叉，回原街')
+link(streets,'小镇车站','✓ 右上小火车')
+link('小镇车站',streets,'未到站时点双屋，回上车那条街')
+pair('小镇车站','水果货车','右下货车','再点切换')
+pair('小镇车站','星光琴','左下夜景','切回白天')
+pair('星光琴','星光曲谱','上方曲谱','关闭曲谱')
+'温馨小屋 蛋糕店大厅 超市货架 美甲 换装 小猫店 农田 花园 池塘 冰淇淋摊 海边野餐 孵小鸡'.split(' ').forEach((x,i)=>link('小镇车站',x,'✓ '+(i<6?'上':'下')+'排第 '+(i%6+1)+' 站'))
+link('蛋糕店大厅 制作台','超市货架','上方超市图案')
+link('超市货架','蛋糕店大厅','从大厅进入时点叉')
+link('超市货架','制作台','✓ 从制作台进入时点叉，或点蛋糕图案带货去制作台')
+pair('超市货架','自助结账','下方秤台','右上返回货架')
+pair('超市货架','店员收银','收银入口','右上返回货架')
+pair('自助结账','店员收银','切换身份','切换身份')
+link('自助结账 店员收银','主街','上方双屋')
+pair('超市货架','果汁吧','✓ 面粉旁草莓杯','✓ 右上叉回货架')
+link('果汁吧','主街','左上双屋')
+pair('果汁吧','果汁菜单','收藏后点相册','叉关闭，或点卡片恢复配方')
+pair('温馨小屋','家里冰箱','切换到厨房','切回家里其他区域')
+pair('温馨小屋','彩色木琴','右边的琴','右上叉号收起木琴')
+pair('彩色木琴','收藏曲目','有收藏时点曲目','选曲或关闭')
+pair('温馨小屋','画板','墙上画板','右上对勾')
+pair('温馨小屋','家中来信','有信时点信封','右上叉')
+link('家中来信','画板','拆信后点回画')
+link('画板','海边回画','!画好后点信封，直接去海边')
+link('彩色木琴','海边乐队','!有音符后点送歌，直接去海边')
+pair('温馨小屋','生日会','右上生日邀请','从家里邀请时点叉')
+link('分享蛋糕','温馨小屋','家里发起的生日会，点叉')
+pair('蛋糕店大厅','制作台','点搅拌台、装饰台或右上角','左上店篷')
+pair('蛋糕店大厅 制作台','食材冰箱 购物篮','冰箱或篮子','关闭回原处')
+link('蛋糕店大厅','烤箱 蛋糕相册 打包营业 水果拼盘 生日会','对应柜台，最右侧由拼盘内容决定')
+pair('制作台','烤箱','搅拌完成后烘烤','出炉装饰，或退出')
+pair('制作台','切水果 水果拼盘 生日会 蛋糕相册 新建确认 收款 上桌','装饰台对应工具或按钮','关闭回制作台')
+link('切水果','水果拼盘','切好装盘')
+link('购物篮 食材冰箱','备料','搅拌时拖入需处理的原料')
+link('备料','制作台','完成备料')
+link('收款','打包营业','开始营业')
+link('上桌','分享蛋糕 试吃','分蛋糕或确认上桌')
+link('生日会','分享蛋糕','分蛋糕')
+link('分享蛋糕 试吃 奶油涂脸 打包营业','制作台','从蛋糕店发起时退出')
+link('制作台','主街','上方双屋')
+for(const [x,t] of [['美甲','左店'],['换装','右店'],['小猫店','左下小猫'],['冰淇淋摊','右下冰淇淋'],['农田','中间农场入口']])pair('第二条街',x,t,'双屋回第二条街')
+pair('美甲','换装','右上切换','右上切换')
+pair(style,'造型相册','右下相册','选照片或关闭回原店')
+link(style,'小猫店','上方小猫')
+link('小猫店','美甲','!✓ 点右上图标，坐车来这里也去美甲')
+pair('小猫店','小猫相册','小猫照片','关闭相册')
+pair('农田',farm,'下方八个图案','左上田地图案')
+link(farm,farm,'横排图案直接换房间')
+pair('农田','池塘','右侧水塘入口','左上田地图案')
+link(pond,pond,'上方切换水上玩法')
+link('水族箱 小鸭划船','农田','左上田地图案')
+link('农田 '+farm+' '+pond,'家里冰箱','!右上房子直接送回家')
+pair('农田 '+farm,'农场篮子','点右下篮子','关闭回原处')
+pair('冰淇淋摊','冰品配方','上方配方册','点配方或外侧')
+pair('冰淇淋摊','海边野餐','上方海边图案','!✓ 右上返回冰摊，坐车来也是如此')
+pair('海边野餐','沙滩城堡','上方红桶','右上回野餐')
+pair('海边野餐','明信片','左上相机','保存或关闭')
+pair('海边野餐','明信片相册','已有照片时点相册','关闭相册')
+link('明信片相册','海边野餐','✓ 有水果帽的旧卡点上方皇冠，带造型回海边')
+pair('明信片','选收件人','上方寄信','右上取消')
+link('选收件人','家中来信','!点收件人，送达后自动进家')
+pair('海边野餐','海边回画 海边乐队','收到回画或歌曲后点两侧图标','右上叉')
+
+
+link('制作台','奶油涂脸','拖奶油到小熊脸上')
+link('制作台','备料','搅拌时拖入需处理的原料')
+link('明信片相册','选收件人','查看旧卡时点寄信')
+link('选收件人','明信片相册','从旧卡进入时取消')
+link('家里冰箱','主街','双屋')
+link('温馨小屋 蛋糕店大厅 超市货架 美甲 换装 小猫店 农田 花园 池塘 冰淇淋摊 海边野餐 孵小鸡','小镇车站','✓ 坐车直达后点绿色箭头，超市也可点叉')
+link('小猫店','换装','✓ 从换装进入时点绿色箭头')
+link('家里冰箱','农田 '+farm+' '+pond,'从农场送菜时点箭头，回到出发地')
+link('海边野餐','画板 彩色木琴','从家送画或送歌后，先关展示，再按箭头回原处')
+link('温馨小屋','海边野餐','✓ 寄信到家后关信，再按箭头')
+link('制作台','超市货架','从货架带货后，关篮子再点绿色箭头')
+link('超市货架','主街','✓ 主街进入时点叉')
+for(let i=edges.length-1;i>=0;i--){
+ const [a,b,t]=edges[i]
+ if(streets.split(' ').includes(b)&&t.includes('双屋')&&a!=='小镇车站')edges.splice(i,1)
+}
+link('蛋糕店大厅 制作台 温馨小屋 家里冰箱 超市货架 自助结账 店员收银 果汁吧 美甲 换装 小猫店 农田 冰淇淋摊 海边野餐 沙滩城堡',streets,'点双屋，回最近所在的那条街')
+pair('果汁吧','海边野餐','!✓ 至少倒好一杯后点小阳伞，连杯子一起带去海边','✓ 从果汁吧来时点绿色箭头，带回剩下的饮料')
+for(const [where,label] of [['小猫店','洗护瓶'],['小猫开饭','食盆'],['小猫追逐','毛线球'],['小猫睡觉','猫窝']]){
+ link('小猫店 小猫开饭 小猫追逐 小猫睡觉',where,'上方'+label)
+}
+link('小猫追逐 小猫睡觉 小猫开饭','美甲','右上美甲图案')
+link('小猫追逐 小猫睡觉 小猫开饭',streets,'双屋回最近所在的街')
+link('小猫追逐 小猫睡觉 小猫开饭','小镇车站','从车站来时点绿色箭头')
+pair('蛋糕店大厅','披萨厨房','顶栏小披萨','右上叉回大厅')
+pair('披萨厨房','披萨食谱','收藏后点相册','选配方或点叉回厨房')
+link('披萨厨房',streets,'双屋回原街')
+pair('画板','小画展','右侧方心收藏后点相册','选画继续画，点叉返回')
+pair('画板','画纸蝴蝶','画好后点上方蝴蝶','再点蝴蝶返回')
+pair('美甲 换装','好友理发屋','顶栏梳子','叉号回原店')
+pair('好友理发屋','发型相册','粉色爱心','叉号或选单人造型')
+pair('好友理发屋','朋友合照','右下三人','关闭取景')
+pair('朋友合照','发型相册','拍照或返回相册','选三人合照')
+link('好友理发屋 发型相册 朋友合照',streets,'双屋回街道')
+pair('主街 第二条街 温馨小屋 画板 披萨厨房 好友理发屋','随身背包','点小背包','关闭回打开处')
+pair('随身背包','朋友家门','点小门','点背包或叉号')
+link('朋友家门','朋友客厅','点朋友头像门')
+link('朋友客厅','朋友家门','换一家')
+link('朋友客厅','随身背包','点背包或叉号')
+pair('随身背包','纪念架','点三件小装饰','点背包或叉号')
+link('朋友客厅 朋友家门','纪念架','点三件小装饰')
+link('纪念架','朋友家门','点小门')
+pair('主街 第二条街 温馨小屋 朋友客厅','朋友早餐桌','点牛奶杯','点叉号回打开处')
+pair('朋友早餐桌','早餐聊天','点左侧对话气泡','再点一次退出聊天')
+pair('朋友早餐桌 早餐聊天','家长设置','长按左上齿轮','保存并回到原处')
+pair('朋友早餐桌','水果躲猫猫','点左侧草莓小杯','点左边返回箭头')
+const hints={
+'水果躲猫猫':'把水果拖到杯子上让伙伴来猜，轻点水果换一轮。杯子停下后逐个翻开，找到水果再点一下加进饮料。',
+'早餐聊天':'点头像换朋友，点下方表情、食材或对勾和叉回应。杯子请朋友喝。点图画就能听英语。',
+'家长设置':'长按齿轮可调音乐、语速、主动邀请和休息提醒，也可备份作品与进度。',
+'朋友早餐桌':'从街道、家里或串门时点杯子。牛奶、水果、冰块拖进杯，小勺搅拌，杯子拖向面前的朋友。问号听请求，橙色三角示范，左上音符重听，爱心收藏当前杯，方心恢复。叉号回原处。',
+
+'随身背包':'上排是可带走的物品，左右翻页。下排是四个背包格。点下排可以取出，水果回购物篮，画和照片留有原作。',
+'朋友家门':'点门敲一敲。娃娃、小熊、小兔会带着在理发屋做好的造型来开门。',
+'朋友客厅':'左边换包装，拖背包里的东西给朋友。点右上礼盒领回礼，背包满了可以先去纪念架腾位置。',
+'纪念架':'点下面的物品放上架，点架上的物品放大看，向下拖回背包。',
+'好友理发屋':'顶栏换人，左边梳剪洗吹染，右边发夹、毛巾、脸贴、围巾和心愿。先选工具再碰头发，也可以拖着用。洗发水抹在下巴上能做泡沫胡子。',
+'发型相册':'理发屋的相机记录当前造型。点单人照可以继续改。合照与单人照共用最近六个位置。',
+'朋友合照':'点右下三人图案，拍下三人当前造型。点镜头保存到发型相册。',
+'画板':'左侧选镜子、万花筒、彩虹、花朵和爱心，右侧点星星、虚线、回放、收藏或相册。点亮的笔再点一次恢复普通画笔。',
+'小画展':'画展保留最近六幅收藏。点画可以继续改，另存修改后的版本会占一个新位置。',
+'画纸蝴蝶':'翅膀来自你画的图案。拖手指带它飞，点蝴蝶图案回画板。',
+'披萨厨房':'左边擀面、涂酱、撒芝士，底下拖配料。点右侧烤箱，出炉后划过披萨切开。拖给朋友或点上方三人图案一起吃。',
+'披萨食谱':'点爱心保存当前做法。相册最多留六份，选中一份就能接着改。',
+'超市货架':'从哪里进来，叉就回哪里。把篮子里的食物往上拖回货架可以减掉。装满后再点商品会有手势示范。点蛋糕图案去制作台。',
+'分享蛋糕':'关掉后回到发起分享的那条街、家或制作台。',
+'小镇车站':'到站后点绿色箭头回车站，保留原来的乘客。未出发时双屋回上车的街道。',
+'小猫店':'点上方毛线球，拖玩具画线，松手看小猫追。左下爱心收藏一条路线。点上方猫窝，关灯就能看到它变成星空。绿色箭头回到来处。',
+'小猫追逐':'拖毛线球、小老鼠或羽毛画线。点底部玩具换主角，绿色三角重跑，黄色箭头倒放。右边带心的玩具恢复收藏。',
+'小猫睡觉':'点右边小灯。收藏过的路线优先变成星星，没有收藏就用刚画的路线。点星空重播。',
+'明信片相册':'拖帽子交换造型。点上方皇冠带回海边，原卡保留。点爱心则保存这次修改。',
+'海边野餐':'点风车放水果泡泡，拖到头顶做帽子或拖到嘴边喂朋友。带饮料来时可把盘里的冰淇淋叠到杯上。绿色箭头回到来处，右上冰淇淋图案去冰摊。',
+'温馨小屋':'衣柜、冰箱、洗澡刷牙和睡觉在同一房间切换。画板、琴和信件可以把孩子带到海边。',
+'农田':'点下排八个圆图标切换房间。农田左上是小镇双屋，房间和水塘左上则是田地图案。右上房子会直达家里的冰箱。',
+'制作台':'搅拌与装饰共用制作台。左上的店篷回大厅，双屋回原街，超市图案去购物。',
+'果汁吧':'倒好饮料，点小阳伞带去海边。点双杯图案当场分享。拖水果到杯口做串串。菜单先关再回货架。',
+'第二条街':'中间有独立农场大门。小猫和冰淇淋的入口比店面小，位于左右两侧的下方。'}
+const historyList=[]
+function button(parent,label,fn,cls=''){
+ const b=document.createElement('button');b.type='button';b.innerHTML=label;b.className=cls;b.onclick=fn;parent.append(b);return b
+}
+function nav(){
+ const q=el('find').value.trim(),box=el('nav');box.replaceChildren()
+ for(const [title,list] of Object.entries(groups)){
+ const items=list.split(' ').filter(x=>x.includes(q)||title.includes(q)||edges.some(([a,b,t])=>a===x&&t.includes(q)))
+ if(!items.length)continue
+ const h=document.createElement('h3');h.textContent=title;box.append(h)
+ for(const x of items)button(box,x,()=>show(x),x===historyList.at(-1)?'on':'')
+ }
+ if(!box.children.length)box.textContent='没有匹配，试试“海边”或“超市”。'
+}
+function show(x){
+ if(historyList.at(-1)!==x)historyList.push(x)
+ if(historyList.length>6)historyList.shift()
+ nav()
+ el('title').textContent=x
+ el('group').textContent=Object.keys(groups).find(k=>groups[k].split(' ').includes(x))+'　/　当前查看'
+ const incoming=edges.filter(e=>e[1]===x),outgoing=edges.filter(e=>e[0]===x)
+ el('guide').textContent=hints[x]||('有 '+incoming.length+' 条进入路线、'+outgoing.length+' 条离开路线。带条件的出口只在相应玩法或来源下生效。')
+ el('hint').textContent=outgoing.some(e=>e[2].startsWith('!'))?'留意橙色路线，可能跨店或改变返回地点。':''
+ el('trail').textContent='查阅记录　'
+ for(const n of historyList)button(el('trail'),n,()=>show(n))
+ for(const [id,list,i] of [['ins',incoming,0],['outs',outgoing,1]]){
+ const box=el(id);box.replaceChildren()
+ for(const e of list)button(box,'<b>'+(i?'→ ':'')+e[i]+'</b><small>'+e[2].replace(/^!/,'')+'</small>',()=>show(e[i]),e[2].startsWith('!')?'warn':'')
+ }
+ if(location.hash!=='#'+encodeURIComponent(x))history.replaceState(null,'','#'+encodeURIComponent(x))
+ if(window.scrollY>document.querySelector('article').offsetTop||innerWidth<=820&&historyList.length>1)document.querySelector('article').scrollIntoView()
+}
+el('find').oninput=nav
+for(const n of ['主街','第二条街','小镇车站','超市货架','分享蛋糕','小猫店','海边野餐','农田'])button(el('quick'),n,()=>show(n))
+const start=decodeURIComponent(location.hash.slice(1));show(names.includes(start)?start:'主街')
+</script></html>
